@@ -2,6 +2,7 @@ import User from "../models/userModel.js";
 import jwt from "jsonwebtoken";
 import bcrypt from "bcrypt";
 import authConfig from "../config/auth.js";
+import { Children } from "react";
 
 class UserController {
   static mapUser(user) {
@@ -73,6 +74,46 @@ class UserController {
   static async delete(id) {
     return await User.deleteUser(id);
   }
+
+  static async getChildren(parentId){
+    const children = await User.getChildren(parentId);
+
+    return children.map((child) =>
+      UserController.mapPublicUser(child),
+    );
+  }
+
+  static async getParent(userId){
+    const parent = await User.getParent(userId);
+
+    if(!parent){
+      return null;
+    }
+
+    return UserController.mapPublicUser(parent);
+  }
+
+  static async addChild(parentId,childId){
+    const parent = await User.getUserById(parentId);
+
+    if(!parent){
+      throw new Error("Parent not found");
+    }
+
+    const child = await User.linkChild(parentId,childId);
+
+    return UserController.mapPublicUser(child);
+
+  }
+
+  static async removeChild(childId){
+    const child = await User.unlinkChild(childId);
+
+    return UserController.mapPublicUser(child);
+  }
+
+
+
 }
 
 export default UserController;
