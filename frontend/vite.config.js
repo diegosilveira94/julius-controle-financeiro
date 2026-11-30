@@ -7,6 +7,9 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   server: {
     port: 5173,
+    headers: {
+      "X-Frame-Options": "DENY",
+    },
     // Proxy para o backend (Express na porta 3000). Evita problemas de CORS:
     // o Axios chama "/api/..." na mesma origem e o Vite encaminha para :3000.
     proxy: {
@@ -14,6 +17,11 @@ export default defineConfig({
         target: "http://localhost:3000",
         changeOrigin: true,
       },
+    },
+  },
+  preview: {
+    headers: {
+      "X-Frame-Options": "DENY",
     },
   },
 });

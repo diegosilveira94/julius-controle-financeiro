@@ -16,12 +16,14 @@ import dashboardRoutes from "./routes/dashboardRoutes.js";
 import childRoutes from "./routes/childRoutes.js";
 import attachmentRoutes from "./routes/attachmentRoutes.js";
 import errorHandler from "./middlewares/errorHandler.js";
+import securityHeaders from "./middlewares/securityHeaders.js";
 import swaggerUi from "swagger-ui-express";
 import swaggerSpec from "./config/swagger.js";
 
 const PORT = 3000;
 
 const app = express();
+app.use(securityHeaders);
 app.use(express.json());
 app.use(cookieParser());
 app.use("/api", authRoutes);
