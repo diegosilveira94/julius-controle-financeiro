@@ -51,7 +51,6 @@ class AttachmentView {
       const disposition = req.query.download ? "attachment" : "inline";
 
       res.type(attachment.mimeType);
-      res.setHeader("X-Content-Type-Options", "nosniff");
       res.setHeader(
         "Content-Disposition",
         `${disposition}; filename*=UTF-8''${encodeURIComponent(attachment.originalName)}`,
