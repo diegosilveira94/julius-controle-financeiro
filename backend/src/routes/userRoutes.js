@@ -1,20 +1,28 @@
 import express from "express";
 import authMiddleware from "../middlewares/authMiddleware.js";
+import allowFields from "../middlewares/allowFields.js";
+import { requireOwner, requireSelf } from "../middlewares/accessControl.js";
 import UserView from "../views/userView.js";
-import User from "../models/userModel.js";
 
 const router = express.Router();
+const userFields = allowFields("name", "email", "password");
 
-router.post("/auth/login", UserView.login);
-router.post("/users", UserView.create);
+router.post("/users", userFields, UserView.create);
 router.get("/users", authMiddleware, UserView.getAll);
-router.get("/users/:id", authMiddleware, UserView.getById);
-router.put("/users/:id", authMiddleware, UserView.update);
-router.delete("/users/:id", authMiddleware, UserView.delete);
-
-router.get("/users/:id/children",UserView.getChildren);
-router.get("/users/:id/parent",UserView.getParent);
-router.post("/users/children",UserView.addChild);
-router.delete("/users/children/:childId",UserView.removeChild)
+router.get("/users/:id", authMiddleware, requireSelf, UserView.getById);
+router.put(
+  "/users/:id",
+  authMiddleware,
+  requireSelf,
+  userFields,
+  UserView.update,
+);
+router.delete(
+  "/users/:id",
+  authMiddleware,
+  requireSelf,
+  requireOwner,
+  UserView.delete,
+);
 
 export default router;

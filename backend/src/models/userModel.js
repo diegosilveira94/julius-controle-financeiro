@@ -75,51 +75,6 @@ class User extends Model {
   static async delete(id) {
     return await User.deleteUser(id);
   }
-
-  static async getChildren(parentId) {
-    return await User.findAll({
-      where: { parentId }
-    })
-  }
-
-  static async getParent(userId) {
-    const user = await User.findByPk(userId);
-
-    if (!user || !user.parentId) {
-      return null;
-    }
-
-    return await User.findByPk(user.parentId);
-  }
-
-  static async linkChild(parentId, childId) {
-    const child = await User.findByPk(childId);
-
-    if (!child) {
-      throw new Error("Child not found");
-    }
-
-    child.parentId = parentId;
-
-    await child.save();
-
-    return child;
-  }
-
-  static async unlinkChild(child) {
-    const child = await User.findByPk(childId);
-
-    if (!child) {
-      throw new Error("Child not found");
-    }
-
-    child.parentId = null;
-
-    await child.save();
-
-    return child;
-
-  }
 }
 
 User.init(
@@ -154,16 +109,23 @@ User.init(
       },
     },
     role: {
-      type: DataTypes.ENUM("PARENT", "CHILD"),
-      allowNull: true
+      type: DataTypes.ENUM("OWNER", "CHILD"),
+      allowNull: false,
+      defaultValue: "OWNER",
     },
     parentId: {
       type: DataTypes.UUID,
       allowNull: true,
-      references: {
-        model: "Users",
-        key: "id"
-      },
+    },
+    permissions: {
+      type: DataTypes.JSONB,
+      allowNull: false,
+      defaultValue: [],
+    },
+    isActive: {
+      type: DataTypes.BOOLEAN,
+      allowNull: false,
+      defaultValue: true,
     },
     createdAt: {
       type: DataTypes.DATE,
